@@ -18,8 +18,8 @@ concurrency:
 env:
   COMFY_PORT: 8188
   COMFY_BRANCH: master
-  MODEL_FILE: z_image_turbo_bf16.safetensors
-  MODEL_URL: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors
+  MODEL_FILE: v1-5-pruned-emaonly.safetensors
+  MODEL_URL: https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
   WEBHOOK_URL: ${{ secrets.COMFY_WEBHOOK_URL }}
   WEBHOOK_SECRET: ${{ secrets.COMFY_WEBHOOK_SECRET }}
   HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -68,26 +68,22 @@ jobs:
       - name: Install custom nodes
         run: |
           mkdir -p comfy/custom_nodes
+          git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved "comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved" || echo "::warning::Could not clone AnimateDiff Evolved — skipping"
+          git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite "comfy/custom_nodes/ComfyUI-VideoHelperSuite" || echo "::warning::Could not clone Video Helper Suite — skipping"
           git clone --depth 1 https://github.com/ltdrdata/ComfyUI-Manager "comfy/custom_nodes/ComfyUI-Manager" || echo "::warning::Could not clone ComfyUI-Manager — skipping"
-          git clone --depth 1 https://github.com/kijai/ComfyUI-KJNodes "comfy/custom_nodes/ComfyUI-KJNodes" || echo "::warning::Could not clone KJ Nodes — skipping"
 
-      - name: Download checkpoint
+      - name: Download video model
         run: |
           mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff comfy/models/vae comfy/models/text_encoders
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/diffusion_models/z_image_turbo_bf16.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors" && echo "✓ downloaded z_image_turbo_bf16.safetensors" || echo "::warning::Could not download z_image_turbo_bf16.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the URL or add an HF_TOKEN secret"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/diffusion_models/z_image_turbo_bf16.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors" && echo "✓ downloaded z_image_turbo_bf16.safetensors" || echo "::warning::Could not download z_image_turbo_bf16.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the model URL"
           fi
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/text_encoders/qwen_3_4b.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors" && echo "✓ downloaded qwen_3_4b.safetensors" || echo "::warning::Could not download qwen_3_4b.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/animatediff/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the URL or add an HF_TOKEN secret"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/text_encoders/qwen_3_4b.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors" && echo "✓ downloaded qwen_3_4b.safetensors" || echo "::warning::Could not download qwen_3_4b.safetensors — check the model URL"
-          fi
-          if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/vae/ae.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors" && echo "✓ downloaded ae.safetensors" || echo "::warning::Could not download ae.safetensors — check the URL or add an HF_TOKEN secret"
-          else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/vae/ae.safetensors" "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors" && echo "✓ downloaded ae.safetensors" || echo "::warning::Could not download ae.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/animatediff/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the model URL"
           fi
           ls -lhR comfy/models || true
 

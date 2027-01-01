@@ -76,14 +76,19 @@ jobs:
         run: |
           mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff comfy/models/vae comfy/models/text_encoders
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors -> checkpoints/" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors to checkpoints/"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors -> checkpoints/" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors to checkpoints/"
           fi
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/animatediff_models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/animatediff_models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors -> animatediff_models/" || echo "::warning::Could not download diffusion_pytorch_model.safetensors to animatediff_models/"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/animatediff_models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/animatediff_models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors -> animatediff_models/" || echo "::warning::Could not download diffusion_pytorch_model.safetensors to animatediff_models/"
+          fi
+          if [ -n "${HF_TOKEN:-}" ]; then
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/custom_nodes/ComfyUI-AnimateDiff-Evolved/models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors -> custom_nodes/ComfyUI-AnimateDiff-Evolved/models/" || echo "::warning::Could not download diffusion_pytorch_model.safetensors to custom_nodes/ComfyUI-AnimateDiff-Evolved/models/"
+          else
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/custom_nodes/ComfyUI-AnimateDiff-Evolved/models/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors -> custom_nodes/ComfyUI-AnimateDiff-Evolved/models/" || echo "::warning::Could not download diffusion_pytorch_model.safetensors to custom_nodes/ComfyUI-AnimateDiff-Evolved/models/"
           fi
           ls -lhR comfy/models || true
 

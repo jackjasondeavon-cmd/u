@@ -75,21 +75,39 @@ jobs:
       - name: Download video model
         run: |
           mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff_models comfy/models/vae comfy/models/text_encoders comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved/models
+          echo "Downloading wan2.1_t2v_1.3B_fp16.safetensors -> diffusion_models/"
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" && echo "✓ downloaded wan2.1_t2v_1.3B_fp16.safetensors -> diffusion_models/" || echo "::warning::Could not download wan2.1_t2v_1.3B_fp16.safetensors to diffusion_models/"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 --progress-bar -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" && echo "✓ downloaded wan2.1_t2v_1.3B_fp16.safetensors -> diffusion_models/" || echo "::warning::Could not download wan2.1_t2v_1.3B_fp16.safetensors to diffusion_models/"
+            curl -fsSL -L --fail --retry 3 --progress-bar -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors"
           fi
+          if [ ! -s "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" ]; then
+            echo "::error::Failed to download wan2.1_t2v_1.3B_fp16.safetensors to diffusion_models/"
+            exit 1
+          fi
+          echo "✓ wan2.1_t2v_1.3B_fp16.safetensors -> diffusion_models/ ($(du -h "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" | cut -f1))"
+          echo "Downloading umt5_xxl_fp8_e4m3fn_scaled.safetensors -> text_encoders/"
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" && echo "✓ downloaded umt5_xxl_fp8_e4m3fn_scaled.safetensors -> text_encoders/" || echo "::warning::Could not download umt5_xxl_fp8_e4m3fn_scaled.safetensors to text_encoders/"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 --progress-bar -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" && echo "✓ downloaded umt5_xxl_fp8_e4m3fn_scaled.safetensors -> text_encoders/" || echo "::warning::Could not download umt5_xxl_fp8_e4m3fn_scaled.safetensors to text_encoders/"
+            curl -fsSL -L --fail --retry 3 --progress-bar -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
           fi
+          if [ ! -s "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" ]; then
+            echo "::error::Failed to download umt5_xxl_fp8_e4m3fn_scaled.safetensors to text_encoders/"
+            exit 1
+          fi
+          echo "✓ umt5_xxl_fp8_e4m3fn_scaled.safetensors -> text_encoders/ ($(du -h "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" | cut -f1))"
+          echo "Downloading wan_2.1_vae.safetensors -> vae/"
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" && echo "✓ downloaded wan_2.1_vae.safetensors -> vae/" || echo "::warning::Could not download wan_2.1_vae.safetensors to vae/"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 --progress-bar -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" && echo "✓ downloaded wan_2.1_vae.safetensors -> vae/" || echo "::warning::Could not download wan_2.1_vae.safetensors to vae/"
+            curl -fsSL -L --fail --retry 3 --progress-bar -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors"
           fi
+          if [ ! -s "comfy/models/vae/wan_2.1_vae.safetensors" ]; then
+            echo "::error::Failed to download wan_2.1_vae.safetensors to vae/"
+            exit 1
+          fi
+          echo "✓ wan_2.1_vae.safetensors -> vae/ ($(du -h "comfy/models/vae/wan_2.1_vae.safetensors" | cut -f1))"
           ls -lhR comfy/models || true
 
       - name: Install ready-made workflow

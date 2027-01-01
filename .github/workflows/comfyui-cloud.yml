@@ -87,6 +87,17 @@ jobs:
           fi
           ls -lhR comfy/models || true
 
+      - name: Install ready-made workflow
+        if: always()
+        run: |
+          mkdir -p comfy/user/default/workflows
+          if [ -f workflows/animatediff_text_to_video.json ]; then
+            cp workflows/animatediff_text_to_video.json comfy/user/default/workflows/animatediff_text_to_video.json
+            echo "✓ AnimateDiff workflow installed — ready to use in ComfyUI"
+          else
+            echo "No bundled workflow found"
+          fi
+
       - name: Start ComfyUI
         run: |
           nohup python comfy/main.py \

@@ -19,7 +19,7 @@ Re-run the workflow to get a fresh link.
 
 | Piece | Value |
 | --- | --- |
-| Runner | `group: runs-on labels: [sealos, gpu]` |
+| Runner | `ubuntu-latest` |
 | ComfyUI branch | `master` |
 | Checkpoint | `v1-5-pruned-emaonly.safetensors` |
 | Model URL | https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors |

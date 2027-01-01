@@ -74,7 +74,7 @@ jobs:
 
       - name: Download video model
         run: |
-          mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff comfy/models/vae comfy/models/text_encoders
+          mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff_models comfy/models/vae comfy/models/text_encoders comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved/models
           if [ -n "${HF_TOKEN:-}" ]; then
             curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors -> checkpoints/" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors to checkpoints/"
           else

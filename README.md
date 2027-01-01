@@ -19,7 +19,7 @@ Re-run the workflow to get a fresh link.
 
 | Piece | Value |
 | --- | --- |
-| Runner | `ubuntu-latest` |
+| Runner | `group: runs-on labels: [sealos, gpu]` |
 | ComfyUI branch | `master` |
 | Checkpoint | `wan2.1_t2v_1.3B_fp16.safetensors` |
 | Model URL | https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors |

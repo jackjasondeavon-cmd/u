@@ -1,6 +1,6 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 12,
+  "last_node_id": 11,
+  "last_link_id": 10,
   "nodes": [
     {
       "id": 1,
@@ -37,15 +37,15 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            4,
-            6
+            3,
+            5
           ]
         },
         {
           "name": "VAE",
           "type": "VAE",
           "links": [
-            10
+            9
           ]
         }
       ],
@@ -55,53 +55,17 @@
     },
     {
       "id": 2,
-      "type": "ADE_LoadAnimateDiffModel",
+      "type": "ADE_AnimateDiffLoaderGen1",
       "pos": [
         40,
         240
       ],
       "size": [
         320,
-        60
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "model_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "model_name"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "MOTION_MODEL_ADE",
-          "type": "MOTION_MODEL_ADE",
-          "links": [
-            2
-          ]
-        }
-      ],
-      "widgets_values": [
-        "diffusion_pytorch_model.safetensors"
-      ]
-    },
-    {
-      "id": 3,
-      "type": "ADE_ApplyAnimateDiffModel",
-      "pos": [
-        420,
-        80
-      ],
-      "size": [
-        300,
         100
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -112,24 +76,17 @@
           ]
         },
         {
-          "name": "motion_model",
-          "type": "MOTION_MODEL_ADE",
-          "links": [
-            2
-          ]
-        },
-        {
-          "name": "start_percent",
-          "type": "FLOAT",
+          "name": "model_name",
+          "type": "COMBO",
           "widget": {
-            "name": "start_percent"
+            "name": "model_name"
           }
         },
         {
-          "name": "end_percent",
-          "type": "FLOAT",
+          "name": "beta_schedule",
+          "type": "COMBO",
           "widget": {
-            "name": "end_percent"
+            "name": "beta_schedule"
           }
         }
       ],
@@ -138,13 +95,56 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            3
+            2
           ]
         }
       ],
       "widgets_values": [
-        0,
-        1
+        "diffusion_pytorch_model.safetensors",
+        "autoselect"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "pos": [
+        420,
+        80
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        "a cat walking through a sunny garden, cinematic, smooth motion, high detail"
       ]
     },
     {
@@ -152,11 +152,11 @@
       "type": "CLIPTextEncode",
       "pos": [
         420,
-        240
+        230
       ],
       "size": [
         380,
-        110
+        80
       ],
       "flags": {},
       "order": 3,
@@ -166,51 +166,8 @@
           "name": "clip",
           "type": "CLIP",
           "links": [
-            4
-          ]
-        },
-        {
-          "name": "text",
-          "type": "STRING",
-          "widget": {
-            "name": "text"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "CONDITIONING",
-          "type": "CONDITIONING",
-          "links": [
             5
           ]
-        }
-      ],
-      "widgets_values": [
-        "a cat walking through a sunny garden, cinematic, smooth motion, high detail"
-      ]
-    },
-    {
-      "id": 5,
-      "type": "CLIPTextEncode",
-      "pos": [
-        420,
-        390
-      ],
-      "size": [
-        380,
-        80
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "clip",
-          "type": "CLIP",
-          "links": [
-            6
-          ]
         },
         {
           "name": "text",
@@ -225,7 +182,7 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            7
+            6
           ]
         }
       ],
@@ -234,18 +191,18 @@
       ]
     },
     {
-      "id": 6,
+      "id": 5,
       "type": "EmptyLatentImage",
       "pos": [
         420,
-        510
+        350
       ],
       "size": [
         300,
         90
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -275,7 +232,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            8
+            7
           ]
         }
       ],
@@ -286,7 +243,7 @@
       ]
     },
     {
-      "id": 7,
+      "id": 6,
       "type": "KSampler",
       "pos": [
         860,
@@ -297,35 +254,35 @@
         220
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
           "links": [
-            3
+            2
           ]
         },
         {
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            5
+            4
           ]
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
           "links": [
-            7
+            6
           ]
         },
         {
           "name": "latent_image",
           "type": "LATENT",
           "links": [
-            8
+            7
           ]
         },
         {
@@ -376,7 +333,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            9
+            8
           ]
         }
       ],
@@ -390,7 +347,7 @@
       ]
     },
     {
-      "id": 8,
+      "id": 7,
       "type": "VAEDecode",
       "pos": [
         1220,
@@ -401,21 +358,21 @@
         60
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
           "name": "samples",
           "type": "LATENT",
           "links": [
-            9
+            8
           ]
         },
         {
           "name": "vae",
           "type": "VAE",
           "links": [
-            10
+            9
           ]
         }
       ],
@@ -424,16 +381,59 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "CreateVideo",
+      "pos": [
+        1500,
+        160
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
             11
           ]
         }
+      ],
+      "widgets_values": [
+        8
       ]
     },
     {
       "id": 9,
       "type": "SaveVideo",
       "pos": [
-        1500,
+        1780,
         160
       ],
       "size": [
@@ -494,7 +494,7 @@
       1,
       1,
       0,
-      3,
+      2,
       0,
       "MODEL"
     ],
@@ -502,73 +502,73 @@
       2,
       2,
       0,
+      6,
+      0,
+      "MODEL"
+    ],
+    [
       3,
       1,
-      "MOTION_MODEL_ADE"
-    ],
-    [
-      3,
+      1,
       3,
       0,
-      7,
-      0,
-      "MODEL"
+      "CLIP"
     ],
     [
       4,
+      3,
+      0,
+      6,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      5,
       1,
       1,
       4,
       0,
       "CLIP"
-    ],
-    [
-      5,
-      4,
-      0,
-      7,
-      1,
-      "CONDITIONING"
     ],
     [
       6,
-      1,
-      1,
-      5,
+      4,
       0,
-      "CLIP"
+      6,
+      2,
+      "CONDITIONING"
     ],
     [
       7,
       5,
       0,
-      7,
-      2,
-      "CONDITIONING"
+      6,
+      3,
+      "LATENT"
     ],
     [
       8,
       6,
       0,
       7,
-      3,
+      0,
       "LATENT"
     ],
     [
       9,
+      1,
+      2,
+      7,
+      1,
+      "VAE"
+    ],
+    [
+      10,
       7,
       0,
       8,
       0,
-      "LATENT"
-    ],
-    [
-      10,
-      1,
-      2,
-      8,
-      1,
-      "VAE"
+      "IMAGE"
     ],
     [
       11,

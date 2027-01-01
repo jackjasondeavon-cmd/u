@@ -1,0 +1,153 @@
+# ComfyBridge — generated for U
+# Runs ComfyUI on a GitHub Actions runner and publishes it through a
+# Cloudflare quick tunnel. Open the trycloudflare.com link on any device.
+name: ComfyUI Cloud Tunnel
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: comfyui-tunnel
+  cancel-in-progress: true
+
+env:
+  COMFY_PORT: 8188
+  COMFY_BRANCH: master
+  MODEL_FILE: v1-5-pruned-emaonly.safetensors
+  MODEL_URL: https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
+  WEBHOOK_URL: ${{ secrets.COMFY_WEBHOOK_URL }}
+  WEBHOOK_SECRET: ${{ secrets.COMFY_WEBHOOK_SECRET }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+jobs:
+  comfyui:
+    name: ComfyUI + Cloudflare Tunnel
+    # Community free GPU
+    runs-on:
+      group: runs-on
+      labels: [sealos, gpu]
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 curl ca-certificates
+
+      - name: Install cloudflared
+        run: |
+          curl -fsSL -o cloudflared.deb \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          sudo dpkg -i cloudflared.deb
+          cloudflared --version
+
+      - name: Clone ComfyUI
+        run: |
+          git clone --depth 1 --branch "$COMFY_BRANCH" \
+            https://github.com/comfyanonymous/ComfyUI.git comfy
+          python -m pip install --upgrade pip
+          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+          pip install xformers
+          pip install -r comfy/requirements.txt
+
+      - name: Custom node requirements (best effort)
+        run: |
+          for req in comfy/custom_nodes/*/requirements.txt; do
+            [ -f "$req" ] && pip install -r "$req" || true
+          done
+      - name: Install custom nodes
+        run: |
+          mkdir -p comfy/custom_nodes
+          git clone --depth 1 https://github.com/guoyww/ComfyUI-AnimateDiff-Evolved "comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved"
+          git clone --depth 1 https://github.com/kijai/ComfyUI-WanVideoWrapper "comfy/custom_nodes/ComfyUI-WanVideoWrapper"
+          git clone --depth 1 https://github.com/Lightricks/ComfyUI_LTXVideo "comfy/custom_nodes/ComfyUI_LTXVideo"
+          git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite "comfy/custom_nodes/ComfyUI-VideoHelperSuite"
+          git clone --depth 1 https://github.com/ltdrdata/ComfyUI-Manager "comfy/custom_nodes/ComfyUI-Manager"
+          git clone --depth 1 https://github.com/kijai/ComfyUI-KJNodes "comfy/custom_nodes/ComfyUI-KJNodes"
+
+      - name: Download video model
+        run: |
+          mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff
+          if [ -n "${HF_TOKEN:-}" ]; then
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors"
+          else
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors"
+          fi
+          if [ -n "${HF_TOKEN:-}" ]; then
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/animatediff/motion_adapter.ckpt" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/motion_adapter.ckpt"
+          else
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/animatediff/motion_adapter.ckpt" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/motion_adapter.ckpt"
+          fi
+          ls -lh comfy/models/*
+
+      - name: Start ComfyUI
+        run: |
+          nohup python comfy/main.py \
+            --port "$COMFY_PORT" \
+            --listen 127.0.0.1 \
+            --disable-auto-launch \
+            --no-hashing > comfy.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf "http://127.0.0.1:$COMFY_PORT/system_stats" > /dev/null; then
+              echo "ComfyUI is up on port $COMFY_PORT"
+              break
+            fi
+            sleep 2
+          done
+          tail -n 20 comfy.log
+
+      - name: Start Cloudflare quick tunnel
+        id: tunnel
+        run: |
+          nohup cloudflared tunnel --no-autoupdate \
+            --url "http://127.0.0.1:$COMFY_PORT" > tunnel.log 2>&1 &
+          TUNNEL_URL=""
+          for i in $(seq 1 90); do
+            TUNNEL_URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' tunnel.log | head -1 || true)
+            if [ -n "$TUNNEL_URL" ]; then break; fi
+            sleep 2
+          done
+          if [ -z "$TUNNEL_URL" ]; then
+            echo "::error::Could not detect the quick tunnel URL"
+            cat tunnel.log
+            exit 1
+          fi
+          echo "TUNNEL_URL=$TUNNEL_URL" >> "$GITHUB_ENV"
+          echo "url=$TUNNEL_URL" >> "$GITHUB_OUTPUT"
+          echo "::notice title=ComfyUI is live::$TUNNEL_URL"
+          {
+            echo "## 🔗 ComfyUI is live"
+            echo
+            echo "**$TUNNEL_URL**"
+            echo
+            echo "Open this link on your phone, tablet or another computer."
+            echo "It stays online while this job runs (up to 6 hours)."
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Runner | group: runs-on labels: [sealos, gpu] |"
+            echo "| Model | $MODEL_FILE |"
+            echo "| Port | $COMFY_PORT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report link to ComfyBridge
+        if: env.WEBHOOK_URL != ''
+        run: |
+          curl -fsS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"url\":\"$TUNNEL_URL\",\"secret\":\"$WEBHOOK_SECRET\",\"repo\":${{ github.repository }},\"run\":${{ github.run_id }}}" \
+            || echo "ComfyBridge webhook unreachable — copy the link from the step summary"
+
+      - name: Keep the tunnel alive
+        run: |
+          echo "ComfyUI: $TUNNEL_URL"
+          echo "Press Stop to shut the tunnel down."
+          tail -f /dev/null

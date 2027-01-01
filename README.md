@@ -42,7 +42,7 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | Secret | Value | Required |
 | --- | --- | --- |
 | `COMFY_WEBHOOK_URL` | `https://YOUR-COMFYBRIDGE-APP/api/webhook/tunnel` | optional |
-| `COMFY_WEBHOOK_SECRET` | `3TQTferw7sOjocaZZ3` | optional |
+| `COMFY_WEBHOOK_SECRET` | `ZnBHWqXfJy2ndFPSqw` | optional |
 | `HF_TOKEN` | Hugging Face read token | only for gated models |
 
 The webhook lets ComfyBridge register your link automatically. Without it,

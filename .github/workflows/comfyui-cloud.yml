@@ -18,8 +18,8 @@ concurrency:
 env:
   COMFY_PORT: 8188
   COMFY_BRANCH: master
-  MODEL_FILE: wan2.1_t2v_1.3B_fp16.safetensors
-  MODEL_URL: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors
+  MODEL_FILE: v1-5-pruned-emaonly.safetensors
+  MODEL_URL: https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
   WEBHOOK_URL: ${{ secrets.COMFY_WEBHOOK_URL }}
   WEBHOOK_SECRET: ${{ secrets.COMFY_WEBHOOK_SECRET }}
   HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -27,10 +27,8 @@ env:
 jobs:
   comfyui:
     name: ComfyUI + Cloudflare Tunnel
-    # Community free GPU
-    runs-on:
-      group: runs-on
-      labels: [sealos, gpu]
+    # GitHub-hosted CPU
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - name: Checkout
@@ -59,8 +57,7 @@ jobs:
           git clone --depth 1 --branch "$COMFY_BRANCH" \
             https://github.com/comfyanonymous/ComfyUI.git comfy
           python -m pip install --upgrade pip
-          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-          pip install xformers
+          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -r comfy/requirements.txt
 
       - name: Custom node requirements (best effort)
@@ -79,19 +76,14 @@ jobs:
         run: |
           mkdir -p comfy/models/checkpoints comfy/models/diffusion_models comfy/models/animatediff comfy/models/vae comfy/models/text_encoders
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" && echo "✓ downloaded wan2.1_t2v_1.3B_fp16.safetensors" || echo "::warning::Could not download wan2.1_t2v_1.3B_fp16.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the URL or add an HF_TOKEN secret"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors" && echo "✓ downloaded wan2.1_t2v_1.3B_fp16.safetensors" || echo "::warning::Could not download wan2.1_t2v_1.3B_fp16.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/checkpoints/v1-5-pruned-emaonly.safetensors" "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" && echo "✓ downloaded v1-5-pruned-emaonly.safetensors" || echo "::warning::Could not download v1-5-pruned-emaonly.safetensors — check the model URL"
           fi
           if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" && echo "✓ downloaded umt5_xxl_fp8_e4m3fn_scaled.safetensors" || echo "::warning::Could not download umt5_xxl_fp8_e4m3fn_scaled.safetensors — check the URL or add an HF_TOKEN secret"
+            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/animatediff/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the URL or add an HF_TOKEN secret"
           else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" && echo "✓ downloaded umt5_xxl_fp8_e4m3fn_scaled.safetensors" || echo "::warning::Could not download umt5_xxl_fp8_e4m3fn_scaled.safetensors — check the model URL"
-          fi
-          if [ -n "${HF_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $HF_TOKEN" -L --fail --retry 3 -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" && echo "✓ downloaded wan_2.1_vae.safetensors" || echo "::warning::Could not download wan_2.1_vae.safetensors — check the URL or add an HF_TOKEN secret"
-          else
-            curl -fsSL -L --fail --retry 3 -o "comfy/models/vae/wan_2.1_vae.safetensors" "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" && echo "✓ downloaded wan_2.1_vae.safetensors" || echo "::warning::Could not download wan_2.1_vae.safetensors — check the model URL"
+            curl -fsSL -L --fail --retry 3 -o "comfy/models/animatediff/diffusion_pytorch_model.safetensors" "https://huggingface.co/guoyww/animatediff-motion-adapter-v1-5-3/resolve/main/diffusion_pytorch_model.safetensors" && echo "✓ downloaded diffusion_pytorch_model.safetensors" || echo "::warning::Could not download diffusion_pytorch_model.safetensors — check the model URL"
           fi
           ls -lhR comfy/models || true
 
@@ -149,7 +141,7 @@ jobs:
             echo
             echo "| | |"
             echo "|---|---|"
-            echo "| Runner | group: runs-on labels: [sealos, gpu] |"
+            echo "| Runner | ubuntu-latest |"
             echo "| Model | $MODEL_FILE |"
             echo "| Port | $COMFY_PORT |"
           } >> "$GITHUB_STEP_SUMMARY"

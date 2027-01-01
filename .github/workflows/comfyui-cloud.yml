@@ -27,8 +27,10 @@ env:
 jobs:
   comfyui:
     name: ComfyUI + Cloudflare Tunnel
-    # GitHub-hosted CPU
-    runs-on: ubuntu-latest
+    # Community free GPU
+    runs-on:
+      group: runs-on
+      labels: [sealos, gpu]
     timeout-minutes: 360
     steps:
       - name: Checkout
@@ -57,7 +59,8 @@ jobs:
           git clone --depth 1 --branch "$COMFY_BRANCH" \
             https://github.com/comfyanonymous/ComfyUI.git comfy
           python -m pip install --upgrade pip
-          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+          pip install xformers
           pip install -r comfy/requirements.txt
 
       - name: Custom node requirements (best effort)
@@ -70,10 +73,8 @@ jobs:
           mkdir -p comfy/custom_nodes
           git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved "comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved" || echo "::warning::Could not clone AnimateDiff Evolved — skipping"
           git clone --depth 1 https://github.com/kijai/ComfyUI-WanVideoWrapper "comfy/custom_nodes/ComfyUI-WanVideoWrapper" || echo "::warning::Could not clone WanVideo Wrapper — skipping"
-          git clone --depth 1 https://github.com/Lightricks/ComfyUI-LTXVideo "comfy/custom_nodes/ComfyUI-LTXVideo" || echo "::warning::Could not clone LTXVideo — skipping"
           git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite "comfy/custom_nodes/ComfyUI-VideoHelperSuite" || echo "::warning::Could not clone Video Helper Suite — skipping"
           git clone --depth 1 https://github.com/ltdrdata/ComfyUI-Manager "comfy/custom_nodes/ComfyUI-Manager" || echo "::warning::Could not clone ComfyUI-Manager — skipping"
-          git clone --depth 1 https://github.com/kijai/ComfyUI-KJNodes "comfy/custom_nodes/ComfyUI-KJNodes" || echo "::warning::Could not clone KJ Nodes — skipping"
 
       - name: Download video model
         run: |
@@ -135,7 +136,7 @@ jobs:
             echo
             echo "| | |"
             echo "|---|---|"
-            echo "| Runner | ubuntu-latest |"
+            echo "| Runner | group: runs-on labels: [sealos, gpu] |"
             echo "| Model | $MODEL_FILE |"
             echo "| Port | $COMFY_PORT |"
           } >> "$GITHUB_STEP_SUMMARY"

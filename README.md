@@ -21,8 +21,8 @@ Re-run the workflow to get a fresh link.
 | --- | --- |
 | Runner | `ubuntu-latest` |
 | ComfyUI branch | `master` |
-| Checkpoint | `v1-5-pruned-emaonly.safetensors` |
-| Model URL | https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors |
+| Checkpoint | `wan2.1_t2v_1.3B_fp16.safetensors` |
+| Model URL | https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors |
 | Port | 8188 |
 | Custom nodes | AnimateDiff Evolved, Video Helper Suite, ComfyUI-Manager |
 

@@ -93,7 +93,6 @@ jobs:
             --port "$COMFY_PORT" \
             --listen 127.0.0.1 \
             --disable-auto-launch \
-            --no-hashing \
             --cpu > comfy.log 2>&1 &
           echo "Waiting for ComfyUI to start (up to 3 minutes)..."
           COMFY_UP=""

@@ -21,16 +21,15 @@ Re-run the workflow to get a fresh link.
 | --- | --- |
 | Runner | `ubuntu-latest` |
 | ComfyUI branch | `master` |
-| Checkpoint | `v1-5-pruned-emaonly.safetensors` |
-| Model URL | https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors |
+| Checkpoint | `z_image_turbo_bf16.safetensors` |
+| Model URL | https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors |
 | Port | 8188 |
-| Custom nodes | AnimateDiff Evolved, Video Helper Suite, ComfyUI-Manager |
+| Custom nodes | ComfyUI-Manager, KJ Nodes |
 
 ### Custom nodes installed
 
-- **AnimateDiff Evolved** — Motion modules + AnimateDiff workflows (CPU-friendly) (`https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved`)
-- **Video Helper Suite** — Load / save video and audio (`https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite`)
 - **ComfyUI-Manager** — Install / update nodes from inside the UI (`https://github.com/ltdrdata/ComfyUI-Manager`)
+- **KJ Nodes** — Batching, masking and utility nodes (`https://github.com/kijai/ComfyUI-KJNodes`)
 
 ## 🔐 Secrets to add
 

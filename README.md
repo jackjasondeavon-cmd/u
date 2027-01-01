@@ -28,9 +28,9 @@ Re-run the workflow to get a fresh link.
 
 ### Custom nodes installed
 
-- **AnimateDiff Evolved** — Motion modules + AnimateDiff workflows (`https://github.com/guoyww/ComfyUI-AnimateDiff-Evolved`)
+- **AnimateDiff Evolved** — Motion modules + AnimateDiff workflows (`https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved`)
 - **WanVideo Wrapper** — Wan 2.1 / 2.2 text-and-image-to-video (`https://github.com/kijai/ComfyUI-WanVideoWrapper`)
-- **LTXVideo** — LTX-Video fast video generation (`https://github.com/Lightricks/ComfyUI_LTXVideo`)
+- **LTXVideo** — LTX-Video fast video generation (`https://github.com/Lightricks/ComfyUI-LTXVideo`)
 - **Video Helper Suite** — Load / save video and audio (`https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite`)
 - **ComfyUI-Manager** — Install / update nodes from inside the UI (`https://github.com/ltdrdata/ComfyUI-Manager`)
 - **KJ Nodes** — Batching, masking and utility nodes (`https://github.com/kijai/ComfyUI-KJNodes`)

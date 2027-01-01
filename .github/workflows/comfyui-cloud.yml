@@ -69,11 +69,8 @@ jobs:
         run: |
           mkdir -p comfy/custom_nodes
           git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved "comfy/custom_nodes/ComfyUI-AnimateDiff-Evolved" || echo "::warning::Could not clone AnimateDiff Evolved — skipping"
-          git clone --depth 1 https://github.com/kijai/ComfyUI-WanVideoWrapper "comfy/custom_nodes/ComfyUI-WanVideoWrapper" || echo "::warning::Could not clone WanVideo Wrapper — skipping"
-          git clone --depth 1 https://github.com/Lightricks/ComfyUI-LTXVideo "comfy/custom_nodes/ComfyUI-LTXVideo" || echo "::warning::Could not clone LTXVideo — skipping"
           git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite "comfy/custom_nodes/ComfyUI-VideoHelperSuite" || echo "::warning::Could not clone Video Helper Suite — skipping"
           git clone --depth 1 https://github.com/ltdrdata/ComfyUI-Manager "comfy/custom_nodes/ComfyUI-Manager" || echo "::warning::Could not clone ComfyUI-Manager — skipping"
-          git clone --depth 1 https://github.com/kijai/ComfyUI-KJNodes "comfy/custom_nodes/ComfyUI-KJNodes" || echo "::warning::Could not clone KJ Nodes — skipping"
 
       - name: Download video model
         run: |
@@ -96,14 +93,24 @@ jobs:
             --port "$COMFY_PORT" \
             --listen 127.0.0.1 \
             --disable-auto-launch \
-            --no-hashing > comfy.log 2>&1 &
+            --no-hashing \
+            --cpu > comfy.log 2>&1 &
+          echo "Waiting for ComfyUI to start (up to 3 minutes)..."
+          COMFY_UP=""
           for i in $(seq 1 90); do
             if curl -sf "http://127.0.0.1:$COMFY_PORT/system_stats" > /dev/null; then
-              echo "ComfyUI is up on port $COMFY_PORT"
+              echo "✓ ComfyUI is up on port $COMFY_PORT"
+              COMFY_UP="yes"
               break
             fi
             sleep 2
           done
+          if [ -z "$COMFY_UP" ]; then
+            echo "::error::ComfyUI failed to start. Last 50 lines of comfy.log:"
+            tail -n 50 comfy.log
+            exit 1
+          fi
+          echo "--- ComfyUI startup log (last 20 lines) ---"
           tail -n 20 comfy.log
 
       - name: Start Cloudflare quick tunnel

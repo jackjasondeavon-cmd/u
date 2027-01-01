@@ -5,8 +5,8 @@ set -euo pipefail
 
 PORT="8188"
 BRANCH="master"
-MODEL_URL="https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors"
-MODEL_FILE="wan2.1_t2v_1.3B_fp16.safetensors"
+MODEL_URL="https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors"
+MODEL_FILE="v1-5-pruned-emaonly.safetensors"
 DIR="${HOME}/comfybridge"
 
 log() { printf '\n\033[1;32m==>\033[0m %s\n' "$*"; }

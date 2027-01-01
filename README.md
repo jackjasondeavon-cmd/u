@@ -19,19 +19,21 @@ Re-run the workflow to get a fresh link.
 
 | Piece | Value |
 | --- | --- |
-| Runner | `group: runs-on labels: [sealos, gpu]` |
+| Runner | `ubuntu-latest` |
 | ComfyUI branch | `master` |
 | Checkpoint | `v1-5-pruned-emaonly.safetensors` |
 | Model URL | https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors |
 | Port | 8188 |
-| Custom nodes | AnimateDiff Evolved, WanVideo Wrapper, Video Helper Suite, ComfyUI-Manager |
+| Custom nodes | AnimateDiff Evolved, WanVideo Wrapper, LTXVideo, Video Helper Suite, ComfyUI-Manager, KJ Nodes |
 
 ### Custom nodes installed
 
 - **AnimateDiff Evolved** — Motion modules + AnimateDiff workflows (`https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved`)
 - **WanVideo Wrapper** — Wan 2.1 / 2.2 text-and-image-to-video (`https://github.com/kijai/ComfyUI-WanVideoWrapper`)
+- **LTXVideo** — LTX-Video fast video generation (`https://github.com/Lightricks/ComfyUI-LTXVideo`)
 - **Video Helper Suite** — Load / save video and audio (`https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite`)
 - **ComfyUI-Manager** — Install / update nodes from inside the UI (`https://github.com/ltdrdata/ComfyUI-Manager`)
+- **KJ Nodes** — Batching, masking and utility nodes (`https://github.com/kijai/ComfyUI-KJNodes`)
 
 ## 🔐 Secrets to add
 
@@ -40,7 +42,7 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | Secret | Value | Required |
 | --- | --- | --- |
 | `COMFY_WEBHOOK_URL` | `https://YOUR-COMFYBRIDGE-APP/api/webhook/tunnel` | optional |
-| `COMFY_WEBHOOK_SECRET` | `g0xf46HR5oc10Vr3bR` | optional |
+| `COMFY_WEBHOOK_SECRET` | `ZnBHWqXfJy2ndFPSqw` | optional |
 | `HF_TOKEN` | Hugging Face read token | only for gated models |
 
 The webhook lets ComfyBridge register your link automatically. Without it,

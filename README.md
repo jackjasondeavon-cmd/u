@@ -19,7 +19,7 @@ Re-run the workflow to get a fresh link.
 
 | Piece | Value |
 | --- | --- |
-| Runner | `ubuntu-latest` |
+| Runner | `group: runs-on labels: [sealos, gpu]` |
 | ComfyUI branch | `master` |
 | Checkpoint | `v1-5-pruned-emaonly.safetensors` |
 | Model URL | https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors |
@@ -42,7 +42,7 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | Secret | Value | Required |
 | --- | --- | --- |
 | `COMFY_WEBHOOK_URL` | `https://YOUR-COMFYBRIDGE-APP/api/webhook/tunnel` | optional |
-| `COMFY_WEBHOOK_SECRET` | `ZnBHWqXfJy2ndFPSqw` | optional |
+| `COMFY_WEBHOOK_SECRET` | `QkQRO9AA4hiPHWwyox` | optional |
 | `HF_TOKEN` | Hugging Face read token | only for gated models |
 
 The webhook lets ComfyBridge register your link automatically. Without it,
